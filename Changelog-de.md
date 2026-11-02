@@ -1,6 +1,18 @@
 # Changelog
 
+[English](Changelog)
+
 Der Updater wurde zuvor bereits als V1 und V2 in deckerweb-Plugins eingesetzt. Die eigenständige Release-Historie in diesem Repository beginnt mit Version 2.1.0.
+
+### 2.3.0 · 2026-11-02
+
+- **Neu:** Sichere optionale Katalogdiagnosen erklären die fehlgeschlagene Update-Stufe in der Sprache des Hosts.
+
+- **Verbessert:** Normalisierte Katalog-ZIPs werden ohne weiteren Download mit allen installierbaren Inhalten des unabhängig geprüften Originals verglichen.
+
+- **Behoben:** Von der Library normalisierte Pakete scheitern nicht mehr allein an anderen Archivbytes durch Kompression oder Metadaten.
+
+- **Sonstiges:** Einbindungsbeispiele und zweisprachige Dokumentation erläutern Paketintegrität, sichere Diagnosen und ältere Library-Versionen. PHP 8.1 und hostabhängige WordPress-Anforderungen bleiben unverändert.
 
 ### 2.2.1 · 2026-10-21
 

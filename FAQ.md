@@ -1,5 +1,7 @@
 # FAQ by topic
 
+[Deutsch](FAQ-de)
+
 ## Getting started
 
 ### Do I install a separate updater plugin?
@@ -65,3 +67,13 @@ In protected installation configuration, read by the provider at request time. I
 ### Does the Library replace the host updater?
 
 No. Catalog discovery and installed-plugin updates are separate responsibilities. A Library catalog display cache must not dictate the host updater’s refresh interval.
+
+## Catalog updates
+
+### Why can a normalized ZIP differ from the catalog checksum?
+
+The catalog hash identifies the original release ZIP. Rebuilding it changes archive bytes. Version 2.3.0 verifies the original first and compares every installable path and file content in the rebuilt ZIP; it does not accept changed plugin contents. See [integration](Integration).
+
+### What can I do when catalog approval fails?
+
+Retry a temporary network failure later. If the host connects the optional Library 1.2.0 diagnosis callback, the native update error identifies the stage and a safe reason. Older integrations show a generic error. A failed or denied approval never enables a direct fallback; ask the plugin maintainer if it persists, without sharing tokens or raw HTTP logs.

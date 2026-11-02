@@ -1,5 +1,7 @@
 # Fragen nach Themen
 
+[English](FAQ)
+
 ## Einstieg
 
 ### Installiere ich ein eigenes Updater-Plugin?
@@ -65,3 +67,13 @@ In geschützter Installationskonfiguration, aus der ihn der Provider bei der Anf
 ### Ersetzt die Library den Host-Updater?
 
 Nein. Kataloganzeige und Updates installierter Plugins haben getrennte Verantwortlichkeiten. Der Anzeige-Cache des Library-Katalogs darf den Prüfzyklus des Host-Updaters nicht vorgeben.
+
+## Katalogupdates
+
+### Warum kann ein normalisiertes ZIP vom Kataloghash abweichen?
+
+Der Kataloghash bezeichnet das ursprüngliche Release-ZIP. Beim Neuerstellen ändern sich Archivbytes. Version 2.3.0 prüft zuerst das Original und vergleicht alle installierbaren Pfade und Dateiinhalte im neu erstellten ZIP. Geänderte Plugininhalte werden nicht akzeptiert. Siehe [Einbindung](Integration-de).
+
+### Was kann ich bei fehlgeschlagener Katalogfreigabe tun?
+
+Wiederhole vorübergehende Netzwerkfehler später. Bindet der Host den optionalen Diagnose-Callback der Library 1.2.0 ein, nennt der native Updatefehler die Stufe und einen sicheren Grund. Ältere Einbindungen zeigen einen generischen Fehler. Fehlende oder verweigerte Freigabe aktiviert niemals einen direkten Ersatzdownload. Wende dich bei anhaltenden Fehlern an den Plugin-Autor, ohne Tokens oder rohe HTTP-Protokolle weiterzugeben.

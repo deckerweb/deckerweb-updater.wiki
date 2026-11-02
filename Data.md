@@ -18,3 +18,6 @@ The host owns activation, deactivation, reactivation and uninstall. This embedde
 
 
 The optional conflict notice stores only a detected conflict fingerprint in current-user metadata (deckerweb_git_updater_notice_v1), shared with the Library. No credentials or remote lookup are involved.
+
+
+Catalog diagnoses and original ZIP content maps exist only within the current operation/request; they add no database entries, telemetry or network requests. ZIP content is hashed without extraction. Providers remain responsible for their temporary-file cleanup.

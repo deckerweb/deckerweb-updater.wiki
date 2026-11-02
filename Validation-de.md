@@ -1,9 +1,3 @@
-# Lokale Prüfung von 2.2.1
-
-Dieser Kandidat 2.2.1 ist nicht veröffentlicht. Die Ladematrix besteht alle 720 Anordnungen aus ursprünglicher öffentlicher V2, stabiler 2.1.0, stabiler 2.2.0, zwei Kopien von 2.2.1 und einer synthetischen Folgeversions-Fixture auf PHP 8.1.29, 8.2.29 und 8.4.18 (2.160 isolierte Prozesse). Die synthetische Fixture ist ausschließlich ein Test, keine veröffentlichte Komponente. Öffentlicher/privater Modus, Credential-Grenzen, frische Katalogfreigabe, falsche Prüfsummen und zurückgezogene Freigaben sind enthalten. Die bestehenden 84 Sicherheits-/Providerregressionen bestehen ebenfalls. Die echte Vier-Host-Einbindung auf WordPress 7.1.2 besteht alle 24 Single-Site-Ladereihenfolgen. Detaillierte zentrale Belege bleiben separat; keine Produktionsinstallation oder Veröffentlichung wurde geändert.
-
-Die folgenden historischen Abnahmen gehören zu früheren Releases und werden nicht als erneut durchgeführte private GitHub-Ende-zu-Ende-Abnahme von 2.2.1 dargestellt.
-
 # Validierung und Abnahmegrenzen
 
 [English](Validation)
@@ -31,3 +25,10 @@ Abschließende Prüfung: 92 Sicherheits-/Cache-Prüfungen je PHP-Version (8.1.29
 ## Abnahme von 2.2.1
 
 Gemischte Versionen wurden in 2.160 isolierten Prozessen auf PHP 8.1.29, 8.2.29 und 8.4.18 einschließlich mehrfacher Kopien und eines synthetischen Folgeversionsfixtures geprüft. Alle 116.640 Ladeprüfungen und je 92 Regressions-/Sicherheits-/Provider-/Cacheprüfungen bestanden. Weitere isolierte WordPress-7.1.2-Tests decken 24 Ladereihenfolgen, 65 Netzwerk-/Website-Aktivierungskombinationen und zwölf native Einzel-, Sammel-, automatische und abgewiesene Updatefälle mit tatsächlichem Dateiaustausch ab. HTTP-Paketantworten wurden lokal kontrolliert; die automatische Loopback-Prüfung nutzte einen echten lokalen HTTP-Server. Diese 2.2.1-Prüfungen sind weder ein Live-Private-GitHub-Test noch eine Abnahme sämtlicher produktiver Hosts. Plugin Check meldet keine Befunde in der geprüften Updaterdatei; fremde Host- und Library-Befunde bleiben separat. PHP 8.1 und hostabhängige WordPress-Anforderungen bleiben erhalten.
+
+
+## Validierung von 2.3.0
+
+Version 2.3.0 besteht 2.160 isolierte Ladeprozesse (116.640 Assertions) auf PHP 8.1.29, 8.2.29 und 8.4.18. Die echte Normalisierung durch Library 1.1.0 und 1.2.0 wurde mit einem freigegebenen Original-Release-ZIP in einer wegwerfbaren WordPress-7.1.2-Umgebung geprüft. 36 native Einzel-/Sammelfälle auf den drei PHP-Versionen umfassen erfolgreiche Dateiersetzung, nicht verfügbare Freigabe und falsche Prüfsummen. Ergänzende Archiv- und Diagnosetests prüfen sicheren Abbruch, Inhaltsgleichheit und die Entfernung vertraulicher Angaben. Es erfolgt kein zusätzlicher Paketabruf. Diese Prüfungen sind keine Abnahme produktiver Hosts, kein neuer privater GitHub-Livetest und kein Nachweis für Cron oder Rollback aktiver Plugins. Die vorhandenen Private-Modus-Regressionen behalten ihren synthetischen Umfang. Zusätzlich bestand ein echter öffentlicher GitHub-Assetdownload über den WordPress-HTTP-Transport und Library 1.2.0. Plugin Check 2.1.0 mit Laufzeit-Bootstrap meldet die beabsichtigte Verzeichnisbeschränkung für externe Updater und zwei direkte ZIP-Streamoperationen. WP_Filesystem bietet dafür keinen gleichwertigen begrenzten Zugriff auf ZIP-Einträge. Die Meldungen werden gesondert bewertet und nicht unterdrückt.
+
+WordPress 6.7 bestand zusätzlich die echte Katalogsuite mit Library 1.2.0 und ein natives Sammelupdate. Ein Einzelupdate mit Library 1.1.0 und falscher Prüfsumme erhielt die installierte Version. Dieser kleinere Gegencheck ist von der vollständigen WordPress-7.1.2-Matrix zu unterscheiden.

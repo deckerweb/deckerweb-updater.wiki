@@ -18,3 +18,6 @@ Aktivierung, Deaktivierung, Reaktivierung und Uninstall verantwortet der Host. D
 
 
 Der optionale Konflikthinweis speichert nur einen Fingerabdruck des erkannten Konfliktstands in den Metadaten des aktuellen Nutzers (deckerweb_git_updater_notice_v1), gemeinsam mit der Library. Keine Zugangsdaten oder entfernte Abfrage sind beteiligt.
+
+
+Katalogdiagnosen und Inhaltszuordnungen des Original-ZIPs bestehen ausschließlich während des aktuellen Vorgangs/Requests. Sie erzeugen keine Datenbankeinträge, Telemetrie oder Netzwerkanfragen. ZIP-Inhalte werden ohne Entpackung gehasht. Provider bleiben für das Bereinigen ihrer temporären Dateien verantwortlich.

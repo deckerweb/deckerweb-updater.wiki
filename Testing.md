@@ -30,3 +30,10 @@ Run `php tests/security-220.php runtime/deckerweb-github-release-updater-v2.php`
 ## 2.2.1 runtime isolation and cleanup
 
 Run `php tests/cache-cleanup-221.php runtime/deckerweb-github-release-updater-v2.php` for 92 regression/security/provider/cache assertions. `tests/mixed-loading-221.php` is the isolated-process harness for mixed legacy and pinned implementations; run each loading order in a separate PHP process.
+
+
+## Catalog and normalization acceptance
+
+In a disposable WordPress host, bind the actual Library callbacks and test both 1.1.0 and 1.2.0 with an approved original ZIP. Confirm that a rebuilt ZIP with different bytes but identical installable contents succeeds, the original SHA is checked, and only one package request occurs. Reject altered/missing/extra files, duplicate and unsafe paths, links, oversized archives and transformed ZIPs without a captured original. Repeat native single/bulk updates with unavailable approval and wrong checksums; the installed version must remain unchanged. Test optional diagnostics, old-Library fallback, target/operation separation and EN/Du/Sie messages with secret canaries. Keep private fixtures outside the public distribution.
+
+Run `php tests/catalog-wordpress-230.php /absolute/path/to/disposable/wordpress` for the portable archive/diagnosis suite (49 checks). It uses generated temporary ZIPs and controlled HTTP responses, not real credentials or private repository fixtures.

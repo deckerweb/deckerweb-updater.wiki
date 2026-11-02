@@ -1,6 +1,18 @@
 # Changelog
 
+[Deutsch](Changelog-de)
+
 The updater was previously used as V1 and V2 within deckerweb plugins. Its standalone release history in this repository begins with version 2.1.0.
+
+### 2.3.0 · 2026-11-02
+
+- **New:** Safe, optional catalog diagnostics explain the failed update stage using the host’s translations.
+
+- **Improved:** Normalized catalog ZIPs are checked against all installable contents of the independently verified original without another download.
+
+- **Fixed:** Library-normalized packages no longer fail solely because ZIP compression or metadata changed the archive bytes.
+
+- **Misc:** Integration examples and bilingual documentation cover package integrity, safe diagnostics and older Library versions. PHP 8.1 and host-dependent WordPress requirements remain unchanged.
 
 ### 2.2.1 · 2026-10-21
 

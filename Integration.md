@@ -1,5 +1,7 @@
 # Host integration
 
+[Deutsch](Integration-de)
+
 ## Pin and embed the component
 
 Copy `runtime/deckerweb-github-release-updater-v2.php` into the host's includes directory. Keep the plugin installed under its stable slug. Set the main plugin's `Update URI` header to exactly `https://github.com/OWNER/REPOSITORY`, without a trailing slash. Register after host translations initialize on `init`.
@@ -31,7 +33,7 @@ Provide bundled icon/banner URLs through `artwork`. Supported keys: icons `svg`,
 
 Use a GitHub fine-grained PAT limited to the necessary repository, with Contents: read and GitHub's implicit Metadata: read. No write permission is needed for the tested metadata/asset/source endpoints. Keep the credential in protected server-side secret configuration exposed to the PHP worker; shell configuration alone does not configure PHP-FPM.
 
-The environment provider is bound to one exact repository and reads the named variable at request time. Provision a separate token/variable when permissions need separation. A later GitHub App provider can implement `AuthProvider::token(string $repository): ?string`; the transport remains GitHub-specific. A custom update service needs an explicit transport integration.
+The environment provider is bound to one exact repository and reads the named variable at request time. Provision a separate token/variable when permissions need separation. A GitHub App provider can implement `AuthProvider::token(string $repository): ?string`; the transport remains GitHub-specific. A custom update service needs an explicit transport integration.
 
 No credentials belong in package URLs, transients, plugin code, ZIPs or Git. This component does not log secrets, but external WordPress HTTP-debug hooks may inspect requests. Configure monitoring to redact Authorization and temporary signed URLs. Privileged local PHP code is not isolated from the secret.
 
@@ -54,7 +56,7 @@ Use a pinned version or verified release asset. The repository ZIP is a source d
 
 Version 2.2.0 exposes SUPPORTS_CATALOG_PROVIDER. Set both release_provider and package_provider callables in the options only for public repositories. The release provider receives (repository URL, plugin basename, fresh boolean). Return false only when the catalog is explicitly disabled and direct GitHub mode should apply; return null on unavailable or denied approval. An approved array contains version (three numeric components), package (a release asset URL in the same repository), sha256 (64 lowercase hexadecimal characters), and optional notes, published, requires_wp and requires_php strings. Denial and provider exceptions never silently switch to a direct download.
 
-The package provider receives (repository URL, plugin basename, package URL) and returns a temporary ZIP path or WP_Error. It owns safe downloading and cleanup of failed temporary files. Before the operation the updater asks for fresh approval, checks the offered URL has not changed, and independently verifies the returned file SHA-256. Provider errors become fixed messages without credentials or exception details. Preserve the host’s package identity and requirement checks. Private mode cannot use catalog callbacks.
+The package provider receives (repository URL, plugin basename, package URL) and returns a temporary ZIP path or WP_Error. It owns safe downloading and cleanup of failed temporary files. Before the operation the updater asks for fresh approval and checks that the offered URL has not changed. Original and normalized package verification are described below. Provider errors become fixed messages without credentials or exception details. Preserve the host’s package identity and requirement checks. Private mode cannot use catalog callbacks.
 
 ## Git Updater coexistence
 
@@ -64,3 +66,28 @@ The updater locally detects active Git Updater and historical GitHub Updater ide
 ## Cache cleanup on uninstall
 
 The metadata cache includes the pinned implementation version. In the host’s existing protected uninstall routine, load the runtime with `require` and call `$updater_class::clear_repository_cache($repository)`. This removes public/private caches for the current implementation and the historical unversioned keys of that exact repository. It registers no update hooks and requires no credential. Other implementation versions’ entries expire by their original 10/30-minute TTL. Preserve the host’s separate cleanup of settings and WordPress update transients. Adapt `examples/host-cache-cleanup.php` to the real include path and repository; it is not a replacement for the host’s uninstall routine.
+
+
+## Catalog package integrity in 2.3.0
+
+The approval hash belongs to the original downloaded ZIP, not the Library’s normalized ZIP. During the existing package-provider call, the updater observes only a successful streamed WordPress HTTP response for the exact approved URL. It verifies the original SHA-256 and builds an in-memory map of installable paths and file-content digests. It then accepts a rebuilt ZIP only if that complete map matches. Different compression, timestamps and removed Finder metadata do not cause a false mismatch; changed, missing or additional installable files do.
+
+There is no additional package request, extraction, persistent receipt or change to other HTTP handlers. Temporary observers are removed in `finally`. Custom providers returning the exact approved bytes retain their existing SHA-256 contract. A transformed package without an independently observed approved original is rejected. This comparison requires PHP’s ZipArchive extension, as does the Library’s normalization; it is not needed for an exact-byte provider.
+
+Normalization checks are limited to 20 MiB per ZIP, 80 MiB expanded content, 3,000 entries, 4,096 bytes per path and 1 MiB of total path names. Unsafe paths, duplicate entries, links/special files, foreign roots and missing host main files are rejected. Returned normalized ZIPs must not contain Finder metadata. These limits do not replace host identity, offered-version and platform-requirement validation.
+
+## Optional safe catalog diagnostics
+
+`SUPPORTS_CATALOG_DIAGNOSTICS` and `SUPPORTS_NORMALIZED_PACKAGES` identify the additive 2.3.0 capabilities. Existing release/package callbacks keep their signatures and array/null/false semantics. With Library 1.2.0, add `diagnostic_provider(repository, plugin_file, operation)` to obtain the current request’s error for that exact target. `operation` is `catalog` or `package`; the adapter reads the Library’s two-argument `updater_diagnostic(repository, plugin_file)`. The updater validates the reported stage independently. See [catalog adapter](https://github.com/deckerweb/deckerweb-updater/blob/main/examples/catalog-provider.php).
+
+```php
+$catalog_options = require __DIR__ . '/catalog-provider.php';
+$options = array_merge($options, $catalog_options($library));
+// Pass $options to the host’s pinned updater class.
+```
+
+Use an already elected Library object and retain the host’s translation callback. The example guards `updater_diagnostic` with `method_exists`; Library 1.1.0 remains supported with a generic fallback. The updater does not select or replace a Library runtime. Private mode does not use these public catalog callbacks.
+
+Recognized stages are catalog approval, package download, checksum verification and archive verification. Recognized causes are network, timeout, DNS, TLS, unsuccessful HTTP response, invalid content, checksum mismatch and invalid archive/identity. Only fixed host-translatable messages, allowed stage/cause identifiers and an optional integer HTTP error status (400–599) are returned. Foreign messages, URLs, headers, filesystem paths and additional error data are discarded. Diagnosis lookup adds no HTTP request and is used only after failure. Missing, invalid or incompatible diagnosis falls back safely. The native error code remains `ddw_ghru_catalog`.
+
+A denied/unavailable approval (`null`) or a provider exception stops the update. Only explicit `false` means the catalog is disabled and direct GitHub mode applies. A diagnosis never grants approval or authorizes a fallback download.

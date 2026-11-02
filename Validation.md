@@ -1,12 +1,6 @@
-# Local validation of 2.2.1
-
-This 2.2.1 candidate has not been published. The loading matrix passes all 720 permutations of the original public V2, stable 2.1.0, stable 2.2.0, two copies of 2.2.1 and a synthetic next-version fixture on PHP 8.1.29, 8.2.29 and 8.4.18 (2,160 isolated processes). The synthetic fixture is a test only, not a released component. Public/private handling, credential boundaries, fresh catalog approval, checksum failures and withdrawn approvals are covered. The existing 84 security/provider regressions also pass. WordPress 7.1.2 four-host integration passes all 24 single-site orders. Detailed central evidence is retained separately; no production site or public release is changed.
-
-Final validation: 92 security/cache checks per PHP version (8.1.29, 8.2.29, 8.4.18), 18 historical development-version cases, 65 network/site activation combinations and twelve native WordPress update flows passed. Single, bulk and automatic updates replaced real files; missing credentials, withdrawn catalog approval and invalid checksums were rejected. GitHub responses were intercepted locally; the automatic WordPress loopback check used a real local HTTP server. This does not replace a live private GitHub repository test. Plugin Check reports 347 existing host/Library findings in the fixture, none in the updater file.
-
-The existing historical acceptance below belongs to earlier releases and is not presented as repeated private GitHub end-to-end acceptance of 2.2.1.
-
 # Validation and release limits
+
+[Deutsch](Validation-de)
 
 Version 2.1.0 was validated in isolated disposable environments. No existing host production installation was changed. The published self-contained suite has 69 checks; the original V2 fixture passes its 22 public regression checks. Tests pass on PHP 8.4.5 and 8.1.29; old-first and new-first class loading were checked in separate processes.
 
@@ -35,3 +29,10 @@ All 84 regression/security/provider checks pass on PHP 8.1.29 and 8.4.5. Private
 ## 2.2.1 validation
 
 Mixed-version loading was checked in 2,160 isolated processes across PHP 8.1.29, 8.2.29 and 8.4.18, including repeated copies and a synthetic later-version fixture. All 116,640 loading assertions and 92 regression/security/provider/cache assertions per PHP version passed. Additional isolated WordPress 7.1.2 tests cover 24 loading orders, 65 network/site activation combinations and twelve native single, bulk, automatic and refused-update cases with actual file replacement. HTTP package responses were controlled locally; automatic-update loopback used a real local HTTP server. These 2.2.1 checks do not constitute a live private-GitHub test or acceptance of every production host. Plugin Check reports no findings in the tested updater file; unrelated host and Library findings remain separate. PHP 8.1 and host-dependent WordPress requirements are retained.
+
+
+## 2.3.0 validation
+
+Version 2.3.0 passes 2,160 isolated loading processes (116,640 assertions) on PHP 8.1.29, 8.2.29 and 8.4.18. Actual Library 1.1.0 and 1.2.0 normalization was tested with an approved original release ZIP in a disposable WordPress 7.1.2 environment. Thirty-six native single/bulk cases across the three PHP versions cover successful file replacement, unavailable approval and wrong checksums. Additional malformed-archive and diagnosis tests verify safe failure, content equivalence and redaction. No extra package request is made. These checks do not constitute acceptance of production hosts, a new live private-GitHub test, cron scheduling or active-plugin rollback. Existing private-mode regression tests retain their synthetic scope. One real public GitHub asset download through the WordPress HTTP transport and Library 1.2.0 also passed. Plugin Check 2.1.0 with its runtime bootstrap reports the intended external-updater directory restriction and two direct ZIP-stream operations; WP_Filesystem does not provide equivalent bounded entry-stream reads. These are reviewed separately rather than suppressed.
+
+WordPress 6.7 additionally passed the actual Library 1.2.0 catalog suite and a native bulk update; a Library 1.1.0 single update with a bad checksum preserved the installed version. This smaller cross-version check is separate from the full WordPress 7.1.2 matrix.
