@@ -4,6 +4,18 @@
 
 The updater was previously used as V1 and V2 within deckerweb plugins. Its standalone release history in this repository begins with version 2.1.0.
 
+### 2.4.0 · 2026-11-08
+
+- **Improved:** Installed plugins receive normal WordPress updates independently of the Library catalog setting, catalog version or catalog availability.
+
+- **Improved:** Reproducible WordPress security and native update tests with a continuous integration workflow.
+
+- **Fixed:** Private downloads now enforce size and total-time limits, including redirects and failed streams.
+
+- **Fixed:** Update packages must match the plugin identity, offered version and actual platform requirements before replacement.
+
+- **Fixed:** Rejected catalog packages are cleaned by their owner without deleting foreign files.
+
 ### 2.3.0 · 2026-11-02
 
 - **New:** Safe, optional catalog diagnostics explain the failed update stage using the host’s translations.

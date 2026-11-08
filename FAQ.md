@@ -48,13 +48,13 @@ Successful metadata is cached for 30 minutes, failures for 10 minutes. WordPress
 
 ### What if a release has no matching ZIP asset?
 
-The engine uses the release’s repository source archive when valid. The host must still validate the archive as an installable plugin.
+The engine uses the source archive for the actual release tag. A matching existing Core offer may also select that exact source even when an asset is preferred; version and archive checks still apply. Arbitrary branches or other tags are rejected.
 
 ## Integration
 
 ### Who validates the actual package?
 
-The engine checks the main file and normalizes directories. Full identity, offered version and platform checks are host responsibilities, including the special Core bulk context.
+The engine validates the actual main-file identity, exact Update URI, exact offered version, forward update and platform requirements before replacement, including bulk and programmatic automatic contexts. Additional host checks remain supported.
 
 ## Security
 
@@ -66,14 +66,14 @@ In protected installation configuration, read by the provider at request time. I
 
 ### Does the Library replace the host updater?
 
-No. Catalog discovery and installed-plugin updates are separate responsibilities. A Library catalog display cache must not dictate the host updater’s refresh interval.
+No. The Library handles discovery and first installation from its catalog. Installed plugins use normal WordPress/GitHub updates independently of that catalog. Its Update button uses the existing Core offer. Both updated components are required for the aligned behavior; old embedded copies are not automatically replaced.
 
 ## Catalog updates
 
-### Why can a normalized ZIP differ from the catalog checksum?
+### Does catalog approval control updates of installed plugins?
 
-The catalog hash identifies the original release ZIP. Rebuilding it changes archive bytes. Version 2.3.0 verifies the original first and compares every installable path and file content in the rebuilt ZIP; it does not accept changed plugin contents. See [integration](Integration).
+No. In 2.4.0 normal updates use the configured GitHub repository and Core offer independently of the catalog. The Library still verifies its approved first-install packages. Old embedded updater copies need a deliberate component update.
 
 ### What can I do when catalog approval fails?
 
-Retry a temporary network failure later. If the host connects the optional Library 1.2.0 diagnosis callback, the native update error identifies the stage and a safe reason. Older integrations show a generic error. A failed or denied approval never enables a direct fallback; ask the plugin maintainer if it persists, without sharing tokens or raw HTTP logs.
+Catalog first-install failures belong to the Library. They do not gate normal updates of an already installed plugin when using the aligned new components. For a normal update failure, refresh the WordPress offers and follow the host error; check private credentials where relevant without sharing tokens or raw logs.

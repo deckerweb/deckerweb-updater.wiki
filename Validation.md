@@ -2,6 +2,11 @@
 
 [Deutsch](Validation-de)
 
+## 2.4.0 validation scope
+
+Normal installed-plugin updates are separate from the Library catalog. The 2.4.0 test runner checks obsolete callback isolation, release/cache loading, actual candidate headers and native Core single/bulk/programmatic automatic replacement. Private transport limits and authorization checks remain separate suites. Shared Library 1.3.0 acceptance is documented with the final revision and environment; historic results below do not substitute for current tests. Hosted CI, new live private-GitHub access, cron scheduling, active-plugin rollback and full hosting coverage must not be inferred from local fixtures.
+
+
 Version 2.1.0 was validated in isolated disposable environments. No existing host production installation was changed. The published self-contained suite has 69 checks; the original V2 fixture passes its 22 public regression checks. Tests pass on PHP 8.4.5 and 8.1.29; old-first and new-first class loading were checked in separate processes.
 
 Additional live acceptance performed during development:

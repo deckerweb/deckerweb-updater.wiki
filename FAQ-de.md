@@ -48,13 +48,13 @@ Erfolgreiche Metadaten werden 30 Minuten, Fehlschläge 10 Minuten gespeichert. W
 
 ### Was passiert ohne passendes ZIP-Asset?
 
-Die Engine verwendet das Source-Archiv des Releases, sofern gültig. Der Host muss es weiterhin als installierbares Pluginpaket prüfen.
+Die Engine nutzt das Sourcearchiv des tatsächlichen Release-Tags. Ein passendes vorhandenes Core-Angebot darf genau diese Quelle auch bei bevorzugtem Asset auswählen; Versions- und Archivprüfungen gelten weiterhin. Beliebige Branches oder andere Tags werden abgewiesen.
 
 ## Einbindung
 
 ### Wer prüft das tatsächliche Paket?
 
-Die Engine prüft die Hauptdatei und normalisiert Verzeichnisse. Vollständige Identitäts-, Angebotsversions- und Plattformprüfungen liegen beim Host, auch im besonderen Core-Bulk-Kontext.
+Die Engine prüft tatsächliche Hauptdateiidentität, exakte Update URI, exakte Angebotsversion, Vorwärtsupdate und Plattformanforderungen vor dem Austausch, auch bei Sammel- und programmatischen automatischen Updates. Zusätzliche Hostprüfungen bleiben möglich.
 
 ## Sicherheit
 
@@ -66,14 +66,14 @@ In geschützter Installationskonfiguration, aus der ihn der Provider bei der Anf
 
 ### Ersetzt die Library den Host-Updater?
 
-Nein. Kataloganzeige und Updates installierter Plugins haben getrennte Verantwortlichkeiten. Der Anzeige-Cache des Library-Katalogs darf den Prüfzyklus des Host-Updaters nicht vorgeben.
+Nein. Die Library übernimmt Entdeckung und Erstinstallation aus ihrem Katalog. Installierte Plugins nutzen normale WordPress-/GitHub-Updates unabhängig davon. Ihr Aktualisieren-Button verwendet das vorhandene Core-Angebot. Für das abgestimmte Verhalten sind beide aktualisierten Komponenten nötig; alte eingebettete Kopien werden nicht automatisch ersetzt.
 
 ## Katalogupdates
 
-### Warum kann ein normalisiertes ZIP vom Kataloghash abweichen?
+### Steuert die Katalogfreigabe Updates installierter Plugins?
 
-Der Kataloghash bezeichnet das ursprüngliche Release-ZIP. Beim Neuerstellen ändern sich Archivbytes. Version 2.3.0 prüft zuerst das Original und vergleicht alle installierbaren Pfade und Dateiinhalte im neu erstellten ZIP. Geänderte Plugininhalte werden nicht akzeptiert. Siehe [Einbindung](Integration-de).
+Nein. In 2.4.0 verwenden normale Updates das konfigurierte GitHub-Repository und Core-Angebot unabhängig vom Katalog. Die Library prüft weiterhin ihre freigegebenen Erstinstallationspakete. Alte eingebettete Updaterkopien benötigen ein gezieltes Komponentenupdate.
 
 ### Was kann ich bei fehlgeschlagener Katalogfreigabe tun?
 
-Wiederhole vorübergehende Netzwerkfehler später. Bindet der Host den optionalen Diagnose-Callback der Library 1.2.0 ein, nennt der native Updatefehler die Stufe und einen sicheren Grund. Ältere Einbindungen zeigen einen generischen Fehler. Fehlende oder verweigerte Freigabe aktiviert niemals einen direkten Ersatzdownload. Wende dich bei anhaltenden Fehlern an den Plugin-Autor, ohne Tokens oder rohe HTTP-Protokolle weiterzugeben.
+Fehler bei der Katalog-Erstinstallation gehören zur Library. Mit den abgestimmten neuen Komponenten sperren sie keine normalen Updates bereits installierter Plugins. Bei einem normalen Updatefehler die WordPress-Angebote aktualisieren und den Hosthinweis beachten; gegebenenfalls private Zugangsdaten prüfen, ohne Tokens oder rohe Protokolle weiterzugeben.

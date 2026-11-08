@@ -16,4 +16,4 @@ Create an equally restricted replacement, provision it, clear the updater and Wo
 
 Private release assets use a repository-bound assets/ID API endpoint; archive fallback uses the release ref. Accept differs between asset and archive requests. API requests do not automatically follow redirects. Approved HTTPS downloadhosts receive no Authorization header. Signed URLs are resolved on demand and not persisted in update metadata.
 
-A GitHub App provider can implement the same token contract. A future external update service requires an explicit transport integration; it is not present in version 2.1.
+A GitHub App provider can implement the same token contract. No external update-service transport is included.

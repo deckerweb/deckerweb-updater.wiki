@@ -16,4 +16,4 @@ Gleich eingeschränkten Ersatz erzeugen, provisionieren, Updater- und WordPress-
 
 Private Assets verwenden den repositorygebundenen API-Endpunkt assets/ID; der Archivfallback verwendet den Release-Ref. Die Accept-Header unterscheiden sich. API-Anfragen folgen Redirects nicht automatisch. Zugelassene HTTPS-Downloadhosts erhalten keinen Authorization-Header. Signierte URLs werden bei Bedarf aufgelöst und nicht in Updatemetadaten gespeichert.
 
-Ein GitHub-App-Provider kann denselben Tokenvertrag verwenden. Ein späterer externer Updateservice benötigt eine ausdrückliche Transportintegration; Version 2.1 enthält ihn nicht.
+Ein GitHub-App-Provider kann denselben Tokenvertrag verwenden. Ein externer Updateservice-Transport ist nicht enthalten.

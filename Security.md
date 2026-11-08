@@ -6,4 +6,4 @@ Do not put credentials, temporary signed URLs, customer data or unpatched securi
 
 Include updater/host versions, WordPress/PHP versions, redacted reproduction and impact. Never include the token itself. Reports are assessed confidentially, affected versions identified and fixes tested before coordinated disclosure. No fixed response deadline is promised.
 
-Maintain the latest stable updater and consider older affected versions as needed. Host integration owns package validation, protected secrets and activation lifecycle. The engine does not isolate secrets from other privileged local PHP code. See [authentication](Authentication) and [data](Data).
+Maintain the latest stable updater and consider older affected versions as needed. The engine enforces basic candidate identity/version/platform validation; the host owns additional checks, protected secrets and activation lifecycle. The Library separately owns catalog first-install validation and cleanup. The engine does not isolate secrets from other privileged local PHP code. See [authentication](Authentication) and [data](Data).

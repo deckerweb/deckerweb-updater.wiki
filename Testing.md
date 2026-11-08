@@ -2,38 +2,16 @@
 
 [Deutsch](Testing-de)
 
-## Self-contained suite
+Run `python3 tools/test.py` with PHP 8.1 or later for syntax, normal/security regressions, baseline public behavior and mixed loading. Select PHP with `--php=/path/to/php`. Run `python3 tools/test.py --wordpress=/absolute/disposable/wordpress --report=test-results.json` only in an explicitly disposable site. The runner creates/removes neutral fixture plugins/users and restores update offers; never point it at a customer site.
 
-Run from the repository root with PHP 8.1 or later:
+Tests separate old API mocks from real WordPress candidate/nonce checks, native Core replacement and native Requests/cURL streaming. Legacy release/package/diagnostic/cleanup callbacks must never run in 2.4.0, whether returning old data, denial, null, false or exceptions. Catalog state must not alter the GitHub/Core result. Candidate identity, exact offered version, forward update and actual WP/PHP requirements must still fail closed.
 
-```sh
-php tests/regression.php runtime/deckerweb-github-release-updater-v2.php
-php tests/regression.php tests/fixtures/updater-v2-baseline.php
-php tests/class-loading.php tests/fixtures/updater-v2-baseline.php runtime/deckerweb-github-release-updater-v2.php public
-php tests/class-loading.php runtime/deckerweb-github-release-updater-v2.php tests/fixtures/updater-v2-baseline.php private
-```
+`tests/candidate-wordpress-240.php` validates actual extracted headers without a host validator. `tests/native-updates-240.php <wp> <single|bulk|automatic> [version|php]` uses the normal public Core download, accepts a valid forward update and preserves installed code for wrong-version/incompatible-PHP packages. Programmatic automatic calls are not cron or active-plugin fatal-error rollback acceptance.
 
-Expected: 69 current checks, 22 original public checks and the correct old/new capability decisions. These use synthetic WordPress functions and credentials, with no account access.
+`tests/authorization-wordpress-231.php` checks the actual admin callback with real capabilities/nonces and per-user persistence. `tests/private-transport-wordpress-231.php <wp> http://127.0.0.1:PORT` needs the fixture server in tests/http-fixture/router.php. It uses native Core/Requests/cURL streaming with synthetic auth and a final endpoint rerouted to loopback. It does not prove real GitHub DNS/TLS or real PAT permissions. The runner starts and stops that loopback fixture automatically.
 
-## Real host acceptance
+Combined tests with Library 1.3.0 must cover online/offline/expired/unavailable/older catalogs, newer installed versions, native offers and Update-button routing, first-install package checks, old helper loaded first, old updater/new Library and new updater/old Library. The Library owns these catalog installation and mixed election tests; standalone updater tests are not a full Library acceptance.
 
-Use disposable WordPress installations. Test public and private assets, missing assets/source fallback, single/bulk/automatic calls, distinct replacement token, genuine revocation against valid cache, language switches, parallel hosts and old class loading. Reject wrong identity, wrong repository, downgrade, offered-version mismatch, invalid version, missing/incompatible requirements, oversized/missing main file before installed code is replaced. Check activation state and failed-update lifecycle as well as code preservation.
+GitHub Actions supplies PHP 8.1/8.2/8.4 with WordPress 6.7/latest on disposable MySQL, syntax and focused WPCS security rules. Composer dependencies are locked. The workflow has read-only repository permissions and no deployment steps. A prepared workflow is not a successful hosted run. `composer check-security` covers escaping, nonce and validated-input rules, not complete WPCS formatting. Plugin Check on the final combined host package remains separate. See [validation limits](Validation).
 
-Inspect the actual shipped host ZIP and its requirements. Use multiple supported PHP/database configurations and Multisite. Keep private credentials outside fixtures and redact HTTP monitoring. Native cron and active-plugin fatal-error rollback need separate checks. See [validated scope](Validation).
-
-
-## 2.2.0 regression suite
-
-Run `php tests/security-220.php runtime/deckerweb-github-release-updater-v2.php` for all 84 checks, including configuration escaping, malformed contexts, public URL rejection, fresh catalog approval, checksum mismatch and provider failure.
-
-
-## 2.2.1 runtime isolation and cleanup
-
-Run `php tests/cache-cleanup-221.php runtime/deckerweb-github-release-updater-v2.php` for 92 regression/security/provider/cache assertions. `tests/mixed-loading-221.php` is the isolated-process harness for mixed legacy and pinned implementations; run each loading order in a separate PHP process.
-
-
-## Catalog and normalization acceptance
-
-In a disposable WordPress host, bind the actual Library callbacks and test both 1.1.0 and 1.2.0 with an approved original ZIP. Confirm that a rebuilt ZIP with different bytes but identical installable contents succeeds, the original SHA is checked, and only one package request occurs. Reject altered/missing/extra files, duplicate and unsafe paths, links, oversized archives and transformed ZIPs without a captured original. Repeat native single/bulk updates with unavailable approval and wrong checksums; the installed version must remain unchanged. Test optional diagnostics, old-Library fallback, target/operation separation and EN/Du/Sie messages with secret canaries. Keep private fixtures outside the public distribution.
-
-Run `php tests/catalog-wordpress-230.php /absolute/path/to/disposable/wordpress` for the portable archive/diagnosis suite (49 checks). It uses generated temporary ZIPs and controlled HTTP responses, not real credentials or private repository fixtures.
+`tests/source-equivalence-240.php <runtime>` adds exact-tag source-offer cases with and without a v prefix, missing offers, wrong versions/targets/refs, unattested URLs, conflicting preferred-asset offers and unchanged private authorization. These are synthetic unit checks; native archive replacement is a separate joint acceptance.

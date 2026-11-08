@@ -2,92 +2,49 @@
 
 [Deutsch](Integration-de)
 
-## Pin and embed the component
+## Embed and pin the updater
 
-Copy `runtime/deckerweb-github-release-updater-v2.php` into the host's includes directory. Keep the plugin installed under its stable slug. Set the main plugin's `Update URI` header to exactly `https://github.com/OWNER/REPOSITORY`, without a trailing slash. Register after host translations initialize on `init`.
-
-Starting with 2.2.1, include the host’s pinned runtime with `require` and use its returned class name:
+Copy `runtime/deckerweb-github-release-updater-v2.php` into the host. Register after host translations initialize, usually on `init`. Keep the stable plugin directory and main filename. Set the host Update URI to the exact configured `https://github.com/OWNER/REPOSITORY` URL without a trailing slash.
 
 ```php
 $updater_class = require __DIR__ . '/deckerweb-github-release-updater-v2.php';
 $updater = new $updater_class($main_file, $repository, $name, $description, $artwork, $options);
+$updater->register();
 ```
 
-Do not guard this include with `class_exists` on the legacy V2 name. Do not use `require_once` for its return value: a repeated `require_once` returns a boolean instead of the implementation class. The runtime guards its own declarations and consistently returns the pinned implementation on repeated `require` calls, including copies embedded at different paths.
+Use the class returned by `require`, including on repeated includes. Do not select the legacy V2 alias with `class_exists` or use the boolean return from repeated `require_once`. The release-specific implementation is Runtime_2_4_0; the stable V2 authentication interface and old aliases remain compatible. Another plugin's earlier runtime and hooks are not replaced.
 
-The implementation has a release-specific namespace; hosts must use the returned name rather than hardcoding that namespace. Existing `Deckerweb\GitHubReleaseUpdater\V2\Updater` classes are preserved. When that legacy name is free, a compatibility alias allows older host adapters to keep working. When an old implementation already owns it, updated adapters still use their own returned runtime. No foreign hooks or instances are replaced. The stable V2 authentication interface remains compatible with existing providers.
+## Normal updates are independent of the catalog
 
-Check private/translation/catalog capabilities on the returned class. Preserve the host’s existing safe configuration notice and complete package checks. Copying the new file without updating the adapter does not solve the first-loaded-class problem. Unmodified old adapters continue their historical selection behavior until migrated. Release caches from other implementation versions are not reused; old transient entries expire normally.
+The updater resolves normal installed-plugin releases directly through GitHub and WordPress. Library online/offline settings, older catalog versions, withdrawal from the discovery catalog and catalog errors cannot limit normal update offers or packages. This separation is intentional; catalog installation approval no longer authorizes an installed-plugin update.
 
-The constructor accepts the absolute main plugin path, repository URL, name, description, optional artwork maps and optional options. See `examples/host-adapter.php`; replace its placeholders and incorporate it into the actual host lifecycle.
+The Library owns discovery, catalog metadata and first installation of its approved packages. Its installed-version status and Update button must use the existing Core update offer and native update flow. Merely viewing the Library must not cause extra GitHub requests. Public normal downloads use Core; private downloads use the same update engine with repository-bound authentication and bounded transport. No private authentication or actual candidate checks are bypassed.
 
-## Host-owned translations and artwork
+Existing adapters may still pass release_provider, package_provider, diagnostic_provider and package_cleanup options. Version 2.4.0 intentionally does not invoke or retain these obsolete callbacks, even when they return null, false, outdated data or exceptions. Their values do not affect normal updates. No per-plugin cleanup callback or package lease is needed. Library first-install files remain the Library's responsibility; ordinary Core/public and updater/private temporary files follow their own download cleanup paths.
 
-Copy `examples/host-translations.php` into the adapter and replace its literal `example-host` textdomain with the host's own domain. Extract its literal `__()` calls into the host POT; merge the Du/Sie entries in `host-strings` into the host PO files and compile the host MO catalogs. The engine loads no separate domain or catalogs.
+`UPDATES_INDEPENDENT_OF_CATALOG` is true. `SUPPORTS_CATALOG_PROVIDER` remains true only so old host guards continue accepting their adapter options; it no longer selects a catalog updater. Catalog diagnostics and normalized-catalog-package capabilities are false. New integrations should pass only active options, not depend on this deprecated guard. examples/catalog-provider.php returns an empty compatibility option array.
 
-Pass the returned callable as `translate`. Calls happen at output time, using the current host locale. No translated UI text is stored in release caches. Names/descriptions are host inputs; release notes remain authored release content. Translator failures fall back to fixed English messages without exception details. Technical configuration exceptions must not be displayed raw in admin UI.
+## Mixed component versions
 
-Provide bundled icon/banner URLs through `artwork`. Supported keys: icons `svg`, `1x`, `2x`, `default`; banners `low`, `high`. Language-specific selection remains in the host. Preserve the host footer changelog and documentation/wiki links.
+New updater with an old Library/helper: old catalog callbacks are ignored centrally. Existing global Library hooks must pass through plugins owned by their exact Update URI. Library 1.3.0 with an old updater: its compatibility release method must explicitly return false to select that old engine's known direct mode, regardless of catalog state. This is an authorized policy transition, not a general rule to reinterpret arbitrary denial as direct download.
 
-## Private credentials
+Use both aligned component versions for the supported configuration. A published component does not rewrite embedded old copies or live instances. An unchanged installation containing only old components is not automatically repaired. Old source-selection validators and activation workflows must still be reviewed in the consuming host.
 
-Use a GitHub fine-grained PAT limited to the necessary repository, with Contents: read and GitHub's implicit Metadata: read. No write permission is needed for the tested metadata/asset/source endpoints. Keep the credential in protected server-side secret configuration exposed to the PHP worker; shell configuration alone does not configure PHP-FPM.
+## Mandatory package checks
 
-The environment provider is bound to one exact repository and reads the named variable at request time. Provision a separate token/variable when permissions need separation. A GitHub App provider can implement `AuthProvider::token(string $repository): ?string`; the transport remains GitHub-specific. A custom update service needs an explicit transport integration.
+The runtime validates actual extracted headers before moving a source directory or replacing installed code. Raw Plugin Name must match the installed name. Both Text Domain headers must match the stable slug; installed and candidate Update URI must equal the configured repository. Version must equal the exact release bound to this download or the exact matching Core offer and must be newer than installed. Actual Requires at least and Requires PHP are mandatory numeric versions and must fit the running platform. Main files above 1 MiB are rejected; header parsing reads the first 8 KiB. Candidate PHP is never executed for validation.
 
-No credentials belong in package URLs, transients, plugin code, ZIPs or Git. This component does not log secrets, but external WordPress HTTP-debug hooks may inspect requests. Configure monitoring to redact Authorization and temporary signed URLs. Privileged local PHP code is not isolated from the secret.
+Checks apply to single, bulk and programmatic automatic update contexts, including Core bulk metadata that omits type/action. Keep any additional host validators and existing activation lifecycle. Deliberate renames and headerless legacy plugins need a separately reviewed migration. The runtime does not activate plugins, schedule automatic updates or claim complete active-plugin fatal-error rollback.
 
-After rotation, call `clear_cache()` on the registered updater, clear the WordPress plugin update cache and check again. Validate the replacement before revoking the old token. A cached offer cannot authorize the actual download with a revoked credential. Remove retired secrets from installation configuration after testing.
+## Host translations, artwork and private authentication
 
-## Mandatory host package validation
+Use examples/host-translations.php with the host's literal textdomain, merge host-strings into its Du/Sie catalogs, and compile host MO files. No separate component domain is loaded. Translation occurs in the active locale at output time; tokens and translated UI text are not persisted in metadata caches. Some old catalog strings remain in the merge template for translation compatibility; the new engine does not emit catalog diagnostics.
 
-The engine normalizes directories and checks for the expected main file. The host must additionally validate candidate plugin identity, exact Update URI, version equality with the offered update, newer version and actual WordPress/PHP requirements before replacing the installed plugin. Do not infer future requirements from installed headers alone. Apply filesystem/read limits suitable for the host.
+Pass the existing bundled icons/banners using artwork: icons svg/1x/2x/default, banners low/high. Preserve host changelog and documentation links. The constructor's other active options are private, auth, translate, private_download_limit and private_download_budget.
 
-Scope `upgrader_source_selection` to the exact plugin basename. Accept a complete plugin/update context or Core's Bulk variant: a real `Plugin_Upgrader` with `bulk === true`, matching plugin basename and no explicitly conflicting type/action. Bulk per-package contexts omit type/action; requiring them unconditionally skips host validation. The engine already handles this distinction; the host must do so as well. See `examples/host-update-context.php`.
+Private mode defaults to 20 MiB and 60 seconds for the full redirect chain, at most four requests and 30 seconds per request. Limits accept 1 KiB–100 MiB and 1–120 seconds. Streams are limited to maximum plus one byte and checked afterwards for regular file type, actual bytes, Content-Length and elapsed budget. Decompression is disabled. Failed private downloads delete their own file. Local PHP filters/transports or process termination are outside an absolute resource/cleanup guarantee.
 
-Preserve existing error codes, checks, locale behavior and activation/uninstall lifecycle. Manual single-plugin updates can deactivate an active plugin; the invoking workflow must handle appropriate reactivation. The updater does not manage activation. Test installed-version preservation and activation behavior on failed packages and native single/bulk/automatic update flows.
-
-## Release adoption
-
-Use a pinned version or verified release asset. The repository ZIP is a source distribution, not an installable WordPress plugin. Updater adoption is a deliberate host release change; publishing this repository does not update existing embedded copies automatically. Public hosts require no token.
+Credentials are installed server-side, scoped to the required repository, never distributed in plugin code, ZIPs, Git or URLs. See [authentication](Authentication). Preserve existing PHP 8.1 and host-specific WordPress requirements; higher host requirements remain authoritative.
 
 
-## Public catalog providers
-
-Version 2.2.0 exposes SUPPORTS_CATALOG_PROVIDER. Set both release_provider and package_provider callables in the options only for public repositories. The release provider receives (repository URL, plugin basename, fresh boolean). Return false only when the catalog is explicitly disabled and direct GitHub mode should apply; return null on unavailable or denied approval. An approved array contains version (three numeric components), package (a release asset URL in the same repository), sha256 (64 lowercase hexadecimal characters), and optional notes, published, requires_wp and requires_php strings. Denial and provider exceptions never silently switch to a direct download.
-
-The package provider receives (repository URL, plugin basename, package URL) and returns a temporary ZIP path or WP_Error. It owns safe downloading and cleanup of failed temporary files. Before the operation the updater asks for fresh approval and checks that the offered URL has not changed. Original and normalized package verification are described below. Provider errors become fixed messages without credentials or exception details. Preserve the host’s package identity and requirement checks. Private mode cannot use catalog callbacks.
-
-## Git Updater coexistence
-
-The updater locally detects active Git Updater and historical GitHub Updater identities. Authorized administrators see one shared warning on plugin, update and Library screens; it shares the Library’s dismissal marker. Dismissal is per user and detected version/activation scope. No network detection or automatic deactivation occurs. If an operation fails, temporarily deactivate Git Updater and retry, then reactivate it if other extensions need it. Leave it disabled permanently only when all affected plugins and themes have another reliable update provider. This notice does not guarantee compatibility or change foreign hooks.
-
-
-## Cache cleanup on uninstall
-
-The metadata cache includes the pinned implementation version. In the host’s existing protected uninstall routine, load the runtime with `require` and call `$updater_class::clear_repository_cache($repository)`. This removes public/private caches for the current implementation and the historical unversioned keys of that exact repository. It registers no update hooks and requires no credential. Other implementation versions’ entries expire by their original 10/30-minute TTL. Preserve the host’s separate cleanup of settings and WordPress update transients. Adapt `examples/host-cache-cleanup.php` to the real include path and repository; it is not a replacement for the host’s uninstall routine.
-
-
-## Catalog package integrity in 2.3.0
-
-The approval hash belongs to the original downloaded ZIP, not the Library’s normalized ZIP. During the existing package-provider call, the updater observes only a successful streamed WordPress HTTP response for the exact approved URL. It verifies the original SHA-256 and builds an in-memory map of installable paths and file-content digests. It then accepts a rebuilt ZIP only if that complete map matches. Different compression, timestamps and removed Finder metadata do not cause a false mismatch; changed, missing or additional installable files do.
-
-There is no additional package request, extraction, persistent receipt or change to other HTTP handlers. Temporary observers are removed in `finally`. Custom providers returning the exact approved bytes retain their existing SHA-256 contract. A transformed package without an independently observed approved original is rejected. This comparison requires PHP’s ZipArchive extension, as does the Library’s normalization; it is not needed for an exact-byte provider.
-
-Normalization checks are limited to 20 MiB per ZIP, 80 MiB expanded content, 3,000 entries, 4,096 bytes per path and 1 MiB of total path names. Unsafe paths, duplicate entries, links/special files, foreign roots and missing host main files are rejected. Returned normalized ZIPs must not contain Finder metadata. These limits do not replace host identity, offered-version and platform-requirement validation.
-
-## Optional safe catalog diagnostics
-
-`SUPPORTS_CATALOG_DIAGNOSTICS` and `SUPPORTS_NORMALIZED_PACKAGES` identify the additive 2.3.0 capabilities. Existing release/package callbacks keep their signatures and array/null/false semantics. With Library 1.2.0, add `diagnostic_provider(repository, plugin_file, operation)` to obtain the current request’s error for that exact target. `operation` is `catalog` or `package`; the adapter reads the Library’s two-argument `updater_diagnostic(repository, plugin_file)`. The updater validates the reported stage independently. See [catalog adapter](https://github.com/deckerweb/deckerweb-updater/blob/main/examples/catalog-provider.php).
-
-```php
-$catalog_options = require __DIR__ . '/catalog-provider.php';
-$options = array_merge($options, $catalog_options($library));
-// Pass $options to the host’s pinned updater class.
-```
-
-Use an already elected Library object and retain the host’s translation callback. The example guards `updater_diagnostic` with `method_exists`; Library 1.1.0 remains supported with a generic fallback. The updater does not select or replace a Library runtime. Private mode does not use these public catalog callbacks.
-
-Recognized stages are catalog approval, package download, checksum verification and archive verification. Recognized causes are network, timeout, DNS, TLS, unsuccessful HTTP response, invalid content, checksum mismatch and invalid archive/identity. Only fixed host-translatable messages, allowed stage/cause identifiers and an optional integer HTTP error status (400–599) are returned. Foreign messages, URLs, headers, filesystem paths and additional error data are discarded. Diagnosis lookup adds no HTTP request and is used only after failure. Missing, invalid or incompatible diagnosis falls back safely. The native error code remains `ddw_ghru_catalog`.
-
-A denied/unavailable approval (`null`) or a provider exception stops the update. Only explicit `false` means the catalog is disabled and direct GitHub mode applies. A diagnosis never grants approval or authorizes a fallback download.
+A normal Core offer may use the exact public GitHub source archive instead of the preferred release asset when GitHub release metadata attests that archive for the actual release tag. The installed plugin key, requested package and offered version must match exactly. The tag prefix is not guessed: v1.2.0 and 1.2.0 are different refs unless the metadata actually selects that ref. Branches, other tags/repos, URL credentials, queries and fragments are not accepted as equivalents. Private mode gains no alternative-package permission. Actual candidate checks remain mandatory. A conflicting Core version also rejects the preferred asset.

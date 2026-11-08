@@ -1,5 +1,10 @@
 # Validierung und Abnahmegrenzen
 
+## Prüfumfang 2.4.0
+
+Normale Updates installierter Plugins sind vom Library-Katalog getrennt. Der 2.4.0-Runner prüft die Isolation alter Callbacks, Release-/Cache-Ladung, tatsächliche Kandidatenheader und native Core-Einzel-/Sammel-/programmatische automatische Updates. Private Transportgrenzen und Berechtigungen bleiben eigene Suites. Die gemeinsame Library-1.3.0-Abnahme wird mit finaler Revision und Umgebung dokumentiert; historische Ergebnisse unten ersetzen aktuelle Tests nicht. Gehostete CI, neue private GitHub-Livezugriffe, Cron, aktive Rollbacks und sämtliche Hostingvarianten dürfen aus lokalen Fixtures nicht abgeleitet werden.
+
+
 [English](Validation)
 
 Version 2.1.0 wurde in isolierten Testumgebungen geprüft. 69 eigenständige Regression-/Lokalisierungsprüfungen bestehen unter PHP 8.4.5 und 8.1.29; der ursprüngliche V2-Stand besteht seine 22 Public-Prüfungen. Alte und neue Klassenladung wurden getrennt geprüft.

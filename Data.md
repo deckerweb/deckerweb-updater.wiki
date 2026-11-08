@@ -20,4 +20,4 @@ The host owns activation, deactivation, reactivation and uninstall. This embedde
 The optional conflict notice stores only a detected conflict fingerprint in current-user metadata (deckerweb_git_updater_notice_v1), shared with the Library. No credentials or remote lookup are involved.
 
 
-Catalog diagnoses and original ZIP content maps exist only within the current operation/request; they add no database entries, telemetry or network requests. ZIP content is hashed without extraction. Providers remain responsible for their temporary-file cleanup.
+Version 2.4.0 does not consult discovery/install catalog providers, negotiate catalog leases or build normalized ZIP manifests. Normal public temporary downloads belong to Core; bounded private temporary downloads belong to the updater until transfer to Core. The Library separately owns first-install package validation and cleanup. No new catalog settings or credentials are stored by this updater.
